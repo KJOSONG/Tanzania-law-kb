@@ -6,6 +6,7 @@ from tanzania_law_kb.db import (
     get_connection,
     init_db,
     is_stage_completed,
+    rebuild_chunks_fts,
     replace_statute_chunks,
     set_checkpoint,
     sha256_text,
@@ -47,3 +48,12 @@ def test_chunks_and_fts_sync(tmp_path: Path):
         assert len(ids) == 1
         fts_cnt = conn.execute("SELECT COUNT(*) FROM chunks_fts WHERE chunks_fts MATCH 'mineral'").fetchone()[0]
         assert fts_cnt == 1
+
+        conn.execute(
+            "UPDATE statute_chunks SET text_en = 'Royalty rate for gold.' WHERE id = ?",
+            (ids[0],),
+        )
+        rebuilt = rebuild_chunks_fts(conn)
+        assert rebuilt == 1
+        assert conn.execute("SELECT COUNT(*) FROM chunks_fts WHERE chunks_fts MATCH 'mineral'").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM chunks_fts WHERE chunks_fts MATCH 'royalty'").fetchone()[0] == 1

@@ -2,7 +2,7 @@
 
 开源、纯离线、零 API Key 开箱即用的坦桑尼亚法律法规检索与合规分析知识库，提供 CLI 工具与标准 JSON-RPC 2.0 `stdio` MCP Server。
 
-> **法律免责声明**：本仓库及配套数据集所收录之坦桑尼亚官方法规原始文本版权归属坦桑尼亚联合共和国官方发布机构（TanzLII、OSG e-Library、OAGMIS、TRA、NEMC、坦桑尼亚议会等）。项目内置的中文精译、合规摘要与检索结果仅供研究与合规参考，**不构成正式法律意见**；重要商业或法律决策前请务必核对坦桑尼亚最新官方政府公报（Government Gazette）或咨询执业律师。
+> **法律免责声明与数据来源**：本仓库及配套数据集所收录之坦桑尼亚官方法规原始文本版权归属坦桑尼亚联合共和国官方发布机构（OSG e-Library、OAGMIS、TRA、Mining Commission、NEMC、TISEZA、坦桑尼亚议会等）；来自 **TanzLII / Laws.Africa** 的整合法规文本与元数据依据 **CC BY 4.0**（[https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)）授权署名。完整上游来源清单与署名声明见 [`SOURCES.md`](SOURCES.md) 与 [`NOTICE`](NOTICE)。项目内置的中文精译、合规摘要与检索结果仅供研究与合规参考，**不构成正式法律意见**；重要商业或法律决策前请务必核对坦桑尼亚最新官方政府公报（Government Gazette）或咨询执业律师。
 
 ---
 
@@ -19,7 +19,7 @@
    - `section` 按条号直达完整条款（绝不 280 字截断，支持 `15A` 类带字母条号与 `PART` 边界），同步返回英文原文 + 中文精译 + 质检标记；
    - `context` 按 `chunk_id` 拉取前后文连续分块；`statute` 查看法规概览；`amendments` 核查双向修订链；`redlines` 查询结构化合规红线数字台账（支持按领域/指标/法规溯源查询）。
 4. **代码与大体积数据集分离**：
-   - Git 仓库仅包含轻量代码、术语表与单测；`tanzania_law.db`（约 828 MB，含全部原文、译文、摘要、4,852 条红线台账、FTS5 索引与 40,794 条 `BAAI/bge-m3` 向量）通过 GitHub Release（提供 `.db.gz` 压缩包与 `SHA256SUMS.txt`）独立分发。
+   - Git 仓库仅包含轻量代码、术语表与单测；`tanzania_law.db`（约 920 MB，含全部原文、译文、摘要、4,852 条红线台账、FTS5 索引与 40,794 条 `BAAI/bge-m3` 向量）通过 GitHub Release（提供 `.db.gz` 压缩包与 `SHA256SUMS.txt`）独立分发。
 
 ---
 
@@ -45,7 +45,7 @@ pip install -e ".[local-embed]"
 从项目的 [GitHub Releases](https://github.com/KJOSONG/Tanzania-law-kb/releases) 下载 `tanzania_law.db.gz`（支持内置命令一键流式下载、SHA-256 校验与自动解压）：
 
 ```sh
-tzlaw download-db --url "https://github.com/KJOSONG/Tanzania-law-kb/releases/download/v1.0.0/tanzania_law.db.gz" --sha256 "1757ac7fa52450a42af7b78f3202da719f0213f2451ed3d32349c03159fd7dd5"
+tzlaw download-db --url "https://github.com/KJOSONG/Tanzania-law-kb/releases/download/v1.0.0/tanzania_law.db.gz" --sha256 "6e5c927df63ab51552e7715c0ca17d16291188f1930dd4383ddbf7123d11c876"
 tzlaw status
 ```
 
@@ -98,6 +98,8 @@ pytest -q
 
 ---
 
-## 四、开源协议
+## 四、开源协议与数据署名
 
-本项目代码采用 [Apache-2.0](LICENSE) 协议开源；坦桑尼亚官方法规原始文本版权归属对应官方发布机构。
+- **项目代码与原创译注**：采用 [Apache-2.0](LICENSE) 协议开源，署名与免责条款见 [`NOTICE`](NOTICE)。
+- **TanzLII / Laws.Africa 整合法规与元数据**：依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（Creative Commons Attribution 4.0 International）授权署名，归属 [TanzLII](https://tanzlii.org/) 与 [Laws.Africa](https://laws.africa/)。
+- **坦桑尼亚官方及国际机构数据来源**：原始英文/斯瓦希里语法规文本版权与使用条款归属对应官方发布机构，完整来源清单见 [`SOURCES.md`](SOURCES.md)。

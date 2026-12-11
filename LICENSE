@@ -68,18 +68,26 @@
 
 ---
 
-NOTICE ON OFFICIAL STATUTORY TEXTS & LEGAL DISCLAIMER
+NOTICE ON OFFICIAL STATUTORY TEXTS, UPSTREAM ATTRIBUTIONS & LEGAL DISCLAIMER
 
-1. Official Statutory Texts:
+1. Consolidated Legislation & Metadata (TanzLII / Laws.Africa — CC BY 4.0):
+   Consolidated legislation, Akoma Ntoso (AKN)/HTML texts, and legislative
+   metadata sourced from TanzLII (https://tanzlii.org/) and Laws.Africa
+   (https://laws.africa/) are licensed under the Creative Commons Attribution
+   4.0 International License (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+
+2. Official Statutory Texts:
    Original English and Swahili statutory texts, Government Notices (GN),
    and official legislative metadata included in or retrieved by this project
    originate from official legislative repositories of the United Republic
-   of Tanzania (including TanzLII, the Office of the Solicitor General e-Library,
+   of Tanzania (including the Office of the Solicitor General e-Library,
    the Office of the Attorney General OAGMIS, the Tanzania Revenue Authority,
-   and Parliament of Tanzania) and remain subject to their respective official
-   copyright and public-domain/reproduction terms.
+   Mining Commission, NEMC, TISEZA, and Parliament of Tanzania) and remain
+   subject to their respective official copyright and public-domain/reproduction
+   terms. See NOTICE and SOURCES.md for full upstream details.
 
-2. No Legal Advice:
+3. No Legal Advice:
    Chinese translations, compliance summaries, redline extractions, and
    search results generated or packaged by this project are provided solely
    for informational and research reference and do not constitute formal

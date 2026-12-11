@@ -239,6 +239,39 @@ def rebuild_chunks_zh_fts(conn: sqlite3.Connection) -> int:
     return int(cur.rowcount or 0)
 
 
+def rebuild_chunks_fts(conn: sqlite3.Connection) -> int:
+    """从 statute_chunks、statutes 与 translations 全量重建 chunks_fts 索引。"""
+    conn.execute("DELETE FROM chunks_fts")
+    cur = conn.execute(
+        """
+        INSERT INTO chunks_fts (
+            statute_id, chunk_id, title_en, title_zh,
+            chapter_no, act_no, gn_no, section_ref, text_en, text_zh
+        )
+        SELECT
+            c.statute_id,
+            c.id,
+            COALESCE(s.title_en, ''),
+            COALESCE(s.title_zh, ''),
+            COALESCE(s.chapter_no, ''),
+            COALESCE(s.act_no, ''),
+            COALESCE(s.gn_no, ''),
+            COALESCE(c.section_ref, ''),
+            c.text_en,
+            COALESCE((
+                SELECT t.text_zh
+                FROM translations t
+                WHERE t.chunk_id = c.id
+                ORDER BY t.created_at DESC, t.id DESC
+                LIMIT 1
+            ), '')
+        FROM statute_chunks c
+        JOIN statutes s ON s.id = c.statute_id
+        """
+    )
+    return int(cur.rowcount or 0)
+
+
 def replace_statute_redlines(
     conn: sqlite3.Connection,
     statute_id: int,

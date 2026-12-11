@@ -27,6 +27,46 @@ _SECTION_HDR_RE = re.compile(
 )
 _TEXT_PDF_MIN_CHARS_PER_PAGE = 120
 
+_OAG_COPYRIGHT_FULL = (
+    "©2025 Government of Tanzania. All rights reserved. "
+    "No part of this book may be reproduced or distributed without permission of OAG."
+)
+_OAG_COPYRIGHT_RE = re.compile(
+    r"(?:^|\n)[ \t]*©\s*20\d{2}\s+Government\s+of\s+Tanzania\.\s+"
+    r"All\s+rights\s+reserved\.\s+No\s+part\s+of\s+this\s+book\s+may\s+be\s+"
+    r"reproduced\s+or\s+distributed\s+without\s+permission\s+of\s+OAG\.?[ \t]*(?=\n|$)",
+    re.I,
+)
+_OAG_COPYRIGHT_INLINE_RE = re.compile(
+    r"©\s*20\d{2}\s+Government\s+of\s+Tanzania\.\s+"
+    r"All\s+rights\s+reserved\.\s+No\s+part\s+of\s+this\s+book\s+may\s+be\s+"
+    r"reproduced\s+or\s+distributed\s+without\s+permission\s+of\s+OAG\.?",
+    re.I,
+)
+_OAG_LEADING_FRAGMENT_RE = re.compile(
+    r"^[ \t]*([^\n]*?without\s+permission\s+of\s+OAG\.?)[ \t]*(?:\n+|$)",
+    re.I,
+)
+
+
+def strip_oag_copyright(text: str) -> str:
+    """剥离坦桑尼亚 OAG R.E. 2023 页眉/页脚版权声明及其因分块重叠产生的残片。"""
+    if not text:
+        return ""
+    cleaned = _OAG_COPYRIGHT_RE.sub("\n", text)
+    cleaned = _OAG_COPYRIGHT_INLINE_RE.sub("", cleaned)
+
+    # 若分块 overlap 从版权声明中间截断，仅剥离首行与完整声明尾部匹配的残片
+    m = _OAG_LEADING_FRAGMENT_RE.match(cleaned)
+    if m:
+        frag = re.sub(r"\s+", " ", m.group(1).strip()).lower()
+        canonical_tail = _OAG_COPYRIGHT_FULL.lower()
+        if frag and canonical_tail.endswith(frag):
+            cleaned = cleaned[m.end():]
+
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
+
 
 def is_cloudflare_challenge(status_code: int, headers: dict[str, str], body: str) -> bool:
     """检测是否遇到 Cloudflare 人机/反爬质询页（遇到时仅记录状态，绝不绕过）。"""
@@ -45,7 +85,7 @@ def chunk_text(
     overlap: int = 250,
 ) -> list[dict[str, Any]]:
     """按段落与条文标题将长文本切分为可控分块。"""
-    cleaned = re.sub(r"\n{3,}", "\n\n", text.strip())
+    cleaned = strip_oag_copyright(text)
     if not cleaned:
         return []
 
@@ -102,7 +142,7 @@ def extract_text_from_akn_html(html: str) -> tuple[str, list[dict[str, Any]]]:
         for sec in akn_sections:
             heading_el = sec.select_one("h2, h3, h4, .akn-heading, .akn-num")
             sec_ref = heading_el.get_text(" ", strip=True)[:80] if heading_el else ""
-            sec_text = sec.get_text("\n", strip=True)
+            sec_text = strip_oag_copyright(sec.get_text("\n", strip=True))
             if not sec_text:
                 continue
             all_parts.append(sec_text)
@@ -127,7 +167,7 @@ def extract_text_from_akn_html(html: str) -> tuple[str, list[dict[str, Any]]]:
         or soup.body
         or soup
     )
-    text = container.get_text("\n\n", strip=True)
+    text = strip_oag_copyright(container.get_text("\n\n", strip=True))
     return text, chunk_text(text, "html_akn")
 
 
@@ -136,7 +176,7 @@ def inspect_pdf_bytes(pdf_bytes: bytes) -> dict[str, Any]:
     reader = PdfReader(io.BytesIO(pdf_bytes))
     page_texts: list[str] = []
     for page in reader.pages:
-        txt = (page.extract_text() or "").strip()
+        txt = strip_oag_copyright(page.extract_text() or "")
         page_texts.append(txt)
 
     page_count = len(reader.pages)

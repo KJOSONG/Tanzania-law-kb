@@ -4,9 +4,11 @@ from pathlib import Path
 
 from tanzania_law_kb.db import get_connection, init_db, is_stage_completed, upsert_statute
 from tanzania_law_kb.scraper import (
+    chunk_text,
     extract_text_from_akn_html,
     ingest_local_content,
     is_cloudflare_challenge,
+    strip_oag_copyright,
 )
 
 
@@ -51,3 +53,34 @@ def test_ingest_html_skips_ocr(tmp_path: Path):
 def test_cloudflare_challenge_detection():
     assert is_cloudflare_challenge(403, {"cf-mitigated": "challenge"}, "Just a moment...")
     assert not is_cloudflare_challenge(200, {"content-type": "text/html"}, "<html>OK</html>")
+
+
+def test_strip_oag_copyright_variants_and_preserves_legal_text():
+    raw = (
+        "Section 15. Royalties.\n\n"
+        "©2025 Government of Tanzania. All rights reserved. "
+        "No part of this book may be reproduced or distributed without permission of OAG.\n\n"
+        "The mineral shall remain the property of the Government of Tanzania.\n"
+        "© 2024  Government  of  Tanzania.\n"
+        "All rights reserved. No part of this book may be reproduced or distributed without permission of OAG.\n"
+        "Section 16. Fees."
+    )
+    cleaned = strip_oag_copyright(raw)
+    assert "permission of OAG" not in cleaned
+    assert "All rights reserved" not in cleaned
+    assert "remain the property of the Government of Tanzania." in cleaned
+    assert "Section 15. Royalties." in cleaned
+    assert "Section 16. Fees." in cleaned
+
+    # Overlap-truncated leading fragment should also be stripped without touching normal text
+    overlap_frag = (
+        " distributed without permission of OAG.\n"
+        "721\n"
+        "THE PROCUREMENT ACT"
+    )
+    assert strip_oag_copyright(overlap_frag) == "721\nTHE PROCUREMENT ACT"
+
+    # chunk_text strips OAG copyright before chunking
+    chunks = chunk_text(raw, "text_pdf")
+    assert chunks
+    assert all("permission of OAG" not in c["text_en"] for c in chunks)

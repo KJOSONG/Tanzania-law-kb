@@ -41,7 +41,7 @@ CORE_CHAPTERS = {
     "Chapter 414", "Chapter 420", "Chapter 423", "Chapter 436", "Chapter 447",
 }
 
-# 15 部核心业务主法 + 2025 修订条例（OSG / TRA / VelmaLaw 实测 HTTP 200 PDF 直链）
+# 核心业务主法 + 2025 修订条例（OSG / TRA 实测 HTTP 200 PDF 直链）
 CORE_OFFICIAL_PDFS: list[dict[str, Any]] = [
     {
         "slug": "osg/cap-123-mining-act-re2023-as2025",
@@ -69,15 +69,6 @@ CORE_OFFICIAL_PDFS: list[dict[str, Any]] = [
         "pdf_url": "https://elibrary.osg.go.tz/server/api/core/bitstreams/de120de0-5c48-4268-bf93-854a557f7121/content",
         "category": "一、核心矿业法规体系",
         "priority": 3,
-    },
-    {
-        "slug": "velma/gn-563-2025-mining-local-content",
-        "title_en": "Mining (Local Content) (Amendment) Regulations, 2025",
-        "title_zh": "矿业(本地成分)修订条例 GN 563/2025",
-        "gn_no": "GN No. 563 of 2025",
-        "pdf_url": "https://velmalaw.co.tz/wp-content/uploads/2025/09/VELMA-law-Website-Mining-Local-Content-Amendment-Regulations-2025.pdf",
-        "category": "一、核心矿业法规体系",
-        "priority": 4,
     },
     {
         "slug": "osg/cap-366-elra",
